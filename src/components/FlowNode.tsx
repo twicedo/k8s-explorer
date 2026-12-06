@@ -17,7 +17,7 @@ function FlowNodeComponent({ data, selected }: NodeProps<FlowNodeData>) {
 
   return (
     <div
-      className="relative flex w-[190px] items-center gap-2.5 rounded-lg border bg-raised px-3 py-2.5 transition-shadow"
+      className="relative flex w-[160px] cursor-pointer items-center gap-2 rounded-lg border bg-raised px-2 py-2 transition-shadow hover:shadow-md"
       style={{
         borderColor: selected ? color : 'var(--line)',
         boxShadow: selected
@@ -27,21 +27,21 @@ function FlowNodeComponent({ data, selected }: NodeProps<FlowNodeData>) {
       }}
     >
       <span
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-base"
+        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-sm"
         style={{ background: `color-mix(in srgb, ${color} 15%, transparent)` }}
       >
         {concept.icon}
       </span>
       <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-medium leading-tight text-fg">{concept.label}</div>
+        <div className="truncate text-xs font-medium leading-tight text-fg">{concept.label}</div>
         <div
-          className="mt-0.5 text-[10px] font-medium uppercase tracking-wider"
+          className="mt-0.5 text-[9px] font-medium uppercase tracking-wider"
           style={{ color }}
         >
           {concept.category}
         </div>
       </div>
-      {visited && <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />}
+      {visited && <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-500" />}
       <Handle type="target" position={Position.Left} className="!h-2 !w-2 !border-0 !bg-transparent" />
       <Handle type="source" position={Position.Right} className="!h-2 !w-2 !border-0 !bg-transparent" />
     </div>

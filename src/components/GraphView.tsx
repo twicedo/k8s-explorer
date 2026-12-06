@@ -5,6 +5,7 @@ import {
   Background,
   BackgroundVariant,
   Controls,
+  MiniMap,
   applyNodeChanges,
   type Edge,
   type Node,
@@ -12,16 +13,16 @@ import {
   useReactFlow,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
-import { MousePointerClick } from 'lucide-react';
+import { Maximize2, MousePointerClick } from 'lucide-react';
 import { FlowNode, type FlowNodeData } from './FlowNode';
 import { useAppStore } from '../store/useAppStore';
 import { useProgressStore } from '../store/useProgressStore';
-import { humanizeEdgeType } from '../lib/categories';
+import { catColor, humanizeEdgeType } from '../lib/categories';
 import {
   conceptEdges,
   conceptMatchesSearch,
   concepts,
-  computeConceptLayout,
+  computeRadialLayout,
 } from '../lib/graph';
 
 const nodeTypes = { concept: FlowNode };
@@ -35,7 +36,7 @@ function Flow() {
   const visited = useProgressStore((s) => s.visited);
 
   const { setCenter, fitView } = useReactFlow();
-  const positionsRef = useRef(computeConceptLayout());
+  const positionsRef = useRef(computeRadialLayout());
 
   const visibleIds = useMemo(
     () =>
@@ -88,7 +89,7 @@ function Flow() {
             id: `${e.from}-${e.type}-${e.to}`,
             source: e.from,
             target: e.to,
-            type: 'smoothstep',
+            type: 'default',
             animated: active,
             label: active ? humanizeEdgeType(e.type) : undefined,
             style: {
@@ -115,12 +116,12 @@ function Flow() {
     if (!id) return;
     const pos = positionsRef.current[id];
     if (pos) {
-      setCenter(pos.x + 95, pos.y + 28, { zoom: 1.05, duration: 400 });
+      setCenter(pos.x + 80, pos.y + 26, { zoom: 0.9, duration: 400 });
     }
   }, [focusToken, setCenter]);
 
   useEffect(() => {
-    const t = setTimeout(() => fitView({ padding: 0.15, duration: 400 }), 50);
+    const t = setTimeout(() => fitView({ padding: 0.12, duration: 400 }), 50);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -130,6 +131,11 @@ function Flow() {
       selectConcept(node.id);
     },
     [selectConcept]
+  );
+
+  const nodeColor = useCallback(
+    (node: Node) => catColor((node.data as FlowNodeData).concept.category),
+    []
   );
 
   const hasVisibleNodes = visibleIds.size > 0;
@@ -143,15 +149,40 @@ function Flow() {
         onNodesChange={onNodesChange}
         onNodeClick={handleNodeClick}
         onPaneClick={() => selectConcept(null)}
-        minZoom={0.2}
-        maxZoom={1.6}
+        minZoom={0.15}
+        maxZoom={1.5}
         proOptions={{ hideAttribution: true }}
         nodesConnectable={false}
         deleteKeyCode={null}
       >
         <Background variant={BackgroundVariant.Dots} gap={24} size={1.5} color="var(--line-strong)" />
         <Controls showInteractive={false} position="bottom-right" />
+        <MiniMap
+          pannable
+          zoomable
+          nodeColor={nodeColor}
+          nodeStrokeWidth={0}
+          nodeBorderRadius={4}
+          maskColor="color-mix(in srgb, var(--bg) 65%, transparent)"
+          style={{
+            width: 150,
+            height: 100,
+            border: '1px solid var(--line)',
+            borderRadius: 8,
+            background: 'var(--bg-raised)',
+            overflow: 'hidden',
+          }}
+        />
       </ReactFlow>
+
+      <button
+        onClick={() => fitView({ padding: 0.12, duration: 400 })}
+        className="absolute right-3 top-3 z-10 rounded-md border border-line bg-raised p-2 text-fg-muted shadow-sm transition-colors hover:bg-overlay hover:text-fg"
+        title="Fit whole map in view"
+      >
+        <Maximize2 className="h-4 w-4" />
+      </button>
+
       {!hasVisibleNodes && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <div className="flex flex-col items-center gap-2 text-fg-subtle">
