@@ -1,1 +1,104 @@
-@import './tokens.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #f6f7f9;
+  --bg-raised: #ffffff;
+  --bg-overlay: #eef0f4;
+  --fg: #1a2130;
+  --fg-muted: #5a6478;
+  --fg-subtle: #9099ab;
+  --line: #dfe3ea;
+  --line-strong: #c3c9d4;
+  --accent: #3b82f6;
+  --edge: rgba(15, 23, 42, 0.18);
+
+  --cat-core: #3b82f6;
+  --cat-workload: #8b5cf6;
+  --cat-network: #0891b2;
+  --cat-storage: #d97706;
+  --cat-config: #ea580c;
+  --cat-security: #dc2626;
+  --cat-ops: #059669;
+}
+
+.dark {
+  --bg: #0f1117;
+  --bg-raised: #171a23;
+  --bg-overlay: #1e2230;
+  --fg: #e6e9f0;
+  --fg-muted: #9aa3b8;
+  --fg-subtle: #5d6579;
+  --line: #262b3a;
+  --line-strong: #3a4154;
+  --accent: #60a5fa;
+  --edge: rgba(230, 233, 240, 0.16);
+
+  --cat-core: #60a5fa;
+  --cat-workload: #a78bfa;
+  --cat-network: #22d3ee;
+  --cat-storage: #fbbf24;
+  --cat-config: #fb923c;
+  --cat-security: #f87171;
+  --cat-ops: #34d399;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 4px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.react-flow__attribution {
+  background: transparent !important;
+  color: var(--fg-subtle);
+  font-size: 10px;
+}
+
+.react-flow__controls {
+  box-shadow: none !important;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.react-flow__controls-button {
+  background: var(--bg-raised) !important;
+  border-bottom: 1px solid var(--line) !important;
+  fill: var(--fg-muted) !important;
+}
+
+.react-flow__controls-button:hover {
+  background: var(--bg-overlay) !important;
+}
+
+.react-flow__edge-textbg {
+  fill: var(--bg);
+}
+
+.react-flow__edge-text {
+  fill: var(--fg-muted);
+  font-size: 10px;
+}

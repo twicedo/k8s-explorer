@@ -15,7 +15,6 @@ export default defineConfig({
       output: {
         manualChunks: {
           'react-flow': ['reactflow'],
-          'framer-motion': ['framer-motion'],
         },
       },
     },
