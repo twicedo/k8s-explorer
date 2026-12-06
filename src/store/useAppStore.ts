@@ -11,8 +11,10 @@ interface AppState {
   activeCategories: ConceptCategory[];
   selectedId: string | null;
   focusToken: number;
+  showAllEdges: boolean;
 
   toggleTheme: () => void;
+  toggleShowAllEdges: () => void;
   setSidebarTab: (tab: SidebarTab) => void;
   setSearch: (query: string) => void;
   toggleCategory: (category: ConceptCategory) => void;
@@ -40,7 +42,9 @@ export const useAppStore = create<AppState>()(
       activeCategories: ALL_CATEGORIES,
       selectedId: null,
       focusToken: 0,
+      showAllEdges: false,
 
+      toggleShowAllEdges: () => set((s) => ({ showAllEdges: !s.showAllEdges })),
       toggleTheme: () => set((s) => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })),
       setSidebarTab: (sidebarTab) => set({ sidebarTab }),
       setSearch: (search) => set({ search }),

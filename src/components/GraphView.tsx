@@ -13,9 +13,10 @@ import {
   useReactFlow,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
-import { Maximize2, MousePointerClick } from 'lucide-react';
+import { Maximize2, MousePointerClick, Share2 } from 'lucide-react';
 import { FlowNode, type FlowNodeData } from './FlowNode';
 import { useAppStore } from '../store/useAppStore';
+import { cn } from '../lib/cn';
 import { useProgressStore } from '../store/useProgressStore';
 import { catColor, humanizeEdgeType } from '../lib/categories';
 import {
@@ -33,7 +34,9 @@ function Flow() {
   const activeCategories = useAppStore((s) => s.activeCategories);
   const focusToken = useAppStore((s) => s.focusToken);
   const selectConcept = useAppStore((s) => s.selectConcept);
+  const showAllEdges = useAppStore((s) => s.showAllEdges);
   const visited = useProgressStore((s) => s.visited);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   const { setCenter, fitView } = useReactFlow();
   const positionsRef = useRef(computeRadialLayout());
@@ -79,27 +82,30 @@ function Flow() {
     );
   }, [visibleIds, visitedSet, search]);
 
-  const edges = useMemo<Edge[]>(
-    () =>
-      conceptEdges
-        .filter((e) => visibleIds.has(e.from) && visibleIds.has(e.to))
-        .map((e) => {
-          const active = selectedId === e.from || selectedId === e.to;
-          return {
-            id: `${e.from}-${e.type}-${e.to}`,
-            source: e.from,
-            target: e.to,
-            type: 'default',
-            animated: active,
-            label: active ? humanizeEdgeType(e.type) : undefined,
-            style: {
-              stroke: active ? 'var(--accent)' : 'var(--edge)',
-              strokeWidth: active ? 2 : 1.5,
-            },
-          };
-        }),
-    [visibleIds, selectedId]
-  );
+  const activeId = selectedId ?? hoveredId;
+
+  const edges = useMemo<Edge[]>(() => {
+    const list = conceptEdges.filter((e) => visibleIds.has(e.from) && visibleIds.has(e.to));
+    if (!activeId && !showAllEdges) return [];
+    return list
+      .filter((e) => showAllEdges || e.from === activeId || e.to === activeId)
+      .map((e) => {
+        const active = activeId !== null && (e.from === activeId || e.to === activeId);
+        return {
+          id: `${e.from}-${e.type}-${e.to}`,
+          source: e.from,
+          target: e.to,
+          type: 'default',
+          animated: active,
+          label: active ? humanizeEdgeType(e.type) : undefined,
+          style: {
+            stroke: active ? 'var(--accent)' : 'var(--edge)',
+            strokeWidth: active ? 2 : 1.25,
+            opacity: active ? 1 : 0.6,
+          },
+        };
+      });
+  }, [visibleIds, activeId, showAllEdges]);
 
   const onNodesChange = useCallback((changes: NodeChange[]) => {
     for (const change of changes) {
@@ -148,6 +154,8 @@ function Flow() {
         nodeTypes={nodeTypes}
         onNodesChange={onNodesChange}
         onNodeClick={handleNodeClick}
+        onNodeMouseEnter={(_, node) => setHoveredId(node.id)}
+        onNodeMouseLeave={() => setHoveredId(null)}
         onPaneClick={() => selectConcept(null)}
         minZoom={0.15}
         maxZoom={1.5}
@@ -175,13 +183,25 @@ function Flow() {
         />
       </ReactFlow>
 
-      <button
-        onClick={() => fitView({ padding: 0.12, duration: 400 })}
-        className="absolute right-3 top-3 z-10 rounded-md border border-line bg-raised p-2 text-fg-muted shadow-sm transition-colors hover:bg-overlay hover:text-fg"
-        title="Fit whole map in view"
-      >
-        <Maximize2 className="h-4 w-4" />
-      </button>
+      <div className="absolute right-3 top-3 z-10 flex gap-1.5">
+        <button
+          onClick={() => useAppStore.getState().toggleShowAllEdges()}
+          className={cn(
+            'rounded-md border border-line bg-raised p-2 shadow-sm transition-colors hover:bg-overlay hover:text-fg',
+            showAllEdges ? 'text-accent' : 'text-fg-muted'
+          )}
+          title={showAllEdges ? 'Hide connections (show on hover/select)' : 'Show all connections'}
+        >
+          <Share2 className="h-4 w-4" />
+        </button>
+        <button
+          onClick={() => fitView({ padding: 0.12, duration: 400 })}
+          className="rounded-md border border-line bg-raised p-2 text-fg-muted shadow-sm transition-colors hover:bg-overlay hover:text-fg"
+          title="Fit whole map in view"
+        >
+          <Maximize2 className="h-4 w-4" />
+        </button>
+      </div>
 
       {!hasVisibleNodes && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
