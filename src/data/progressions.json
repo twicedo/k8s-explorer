@@ -1,0 +1,184 @@
+{
+  "phases": [
+    {
+      "id": "foundations",
+      "number": 1,
+      "title": "Foundations: Containers & Pods",
+      "description": "Understand the building blocks: containers, pods, and how they run on nodes",
+      "concepts": ["container", "pod", "node", "container-runtime"],
+      "estimatedMinutes": 25,
+      "objectives": [
+        "Explain what a container is and how it differs from a VM",
+        "Describe how pods group containers and share resources",
+        "Understand the role of nodes and container runtimes",
+        "Trace the lifecycle: image pull → container start → pod ready"
+      ],
+      "animationGoals": [
+        "Container → Pod composition (containers entering pod)",
+        "Pod scheduling onto node (pod drifting to node, kubelet accepting)",
+        "Container runtime pulling image and starting containers"
+      ],
+      "prerequisites": []
+    },
+    {
+      "id": "cluster-anatomy",
+      "number": 2,
+      "title": "Cluster Anatomy: Control Plane & Nodes",
+      "description": "Explore the control plane components and how they orchestrate the cluster",
+      "concepts": ["cluster", "control-plane", "api-server", "etcd", "scheduler", "controller-manager", "kubelet", "kube-proxy"],
+      "estimatedMinutes": 30,
+      "objectives": [
+        "Identify each control plane component and its responsibility",
+        "Understand how the API server is the central communication hub",
+        "Explain the scheduler's decision process",
+        "Describe controller manager reconciliation loops",
+        "Trace kubelet ↔ API server communication"
+      ],
+      "animationGoals": [
+        "Control plane components as distinct nodes with message passing",
+        "API server as central hub — requests radiating out",
+        "Scheduler decision loop: pod created → scored → bound to node",
+        "Controller manager reconciliation loops pulsing",
+        "Kubelet → API server heartbeat, kube-proxy programming iptables"
+      ],
+      "prerequisites": ["foundations"]
+    },
+    {
+      "id": "workloads",
+      "number": 3,
+      "title": "Workloads: Running Applications",
+      "description": "Learn how to deploy, manage, and scale applications with workload controllers",
+      "concepts": ["deployment", "replicaset", "statefulset", "daemonset", "job", "cronjob"],
+      "estimatedMinutes": 35,
+      "objectives": [
+        "Compare Deployment, StatefulSet, DaemonSet, Job, CronJob",
+        "Understand rolling updates and rollback mechanics",
+        "Explain StatefulSet guarantees: ordering, identity, storage",
+        "Describe DaemonSet node-level deployment",
+        "Trace Job completion and CronJob scheduling"
+      ],
+      "animationGoals": [
+        "Deployment rolling update: new ReplicaSet scales up, old scales down",
+        "ReplicaSet maintaining count — pod dies, new one spawns",
+        "StatefulSet ordered startup: pod-0 ready, then pod-1, PVCs binding",
+        "DaemonSet: one pod per node appearing simultaneously",
+        "Job: pod runs to completion, success/failure states",
+        "CronJob: timeline with scheduled job spawns"
+      ],
+      "prerequisites": ["cluster-anatomy"]
+    },
+    {
+      "id": "networking",
+      "number": 4,
+      "title": "Networking: Connectivity & Exposure",
+      "description": "Master service discovery, ingress, and network policies",
+      "concepts": ["service", "endpoints", "ingress", "ingress-controller", "networkpolicy", "cni", "gateway-api"],
+      "estimatedMinutes": 40,
+      "objectives": [
+        "Explain how Services provide stable IPs and load balancing",
+        "Understand EndpointSlice tracking pod IPs",
+        "Configure Ingress for HTTP/HTTPS routing",
+        "Apply NetworkPolicy for pod-level firewall rules",
+        "Compare CNI plugins and Service Mesh capabilities"
+      ],
+      "animationGoals": [
+        "Service: pods appear/disappear, endpoints update, IP stable",
+        "kube-proxy: iptables/ipvs rules animating on pod changes",
+        "Ingress: external request → Ingress → Service → Pod path highlighted",
+        "NetworkPolicy: allowed/denied traffic flows with color coding",
+        "CNI: pod network namespaces connecting via virtual ethernet",
+        "Gateway API: Gateway → HTTPRoute → Service routing visualization"
+      ],
+      "prerequisites": ["workloads"]
+    },
+    {
+      "id": "storage",
+      "number": 5,
+      "title": "Storage: Persistence",
+      "description": "Understand persistent volumes, claims, and storage classes",
+      "concepts": ["volume", "pv", "pvc", "storageclass"],
+      "estimatedMinutes": 25,
+      "objectives": [
+        "Distinguish between ephemeral and persistent volumes",
+        "Explain PV/PVC binding (static vs dynamic)",
+        "Configure StorageClass for different storage tiers",
+        "Understand volume types: emptyDir, hostPath, configMap, secret, PVC"
+      ],
+      "animationGoals": [
+        "PVC binding to PV (static vs dynamic provisioning)",
+        "Pod mounting PVC → volume appears in container",
+        "StorageClass: different provisioners creating PVs on demand",
+        "Volume types: emptyDir (ephemeral), hostPath, configMap, secret"
+      ],
+      "prerequisites": ["workloads"]
+    },
+    {
+      "id": "configuration",
+      "number": 6,
+      "title": "Configuration: ConfigMaps & Secrets",
+      "description": "Manage configuration and sensitive data separately from code",
+      "concepts": ["configmap", "secret", "namespace"],
+      "estimatedMinutes": 20,
+      "objectives": [
+        "Create and mount ConfigMaps as files or env vars",
+        "Handle Secrets securely with encryption at rest",
+        "Use Namespaces for resource isolation and RBAC scoping"
+      ],
+      "animationGoals": [
+        "ConfigMap/Secret as volumes: files appearing in container fs",
+        "Env var injection: values propagating from API to container",
+        "Namespace isolation: resources colored by namespace",
+        "Secret encryption at rest: etcd write → encrypted"
+      ],
+      "prerequisites": ["cluster-anatomy"]
+    },
+    {
+      "id": "security",
+      "number": 7,
+      "title": "Security: Access Control & Hardening",
+      "description": "Implement RBAC, admission control, and pod security standards",
+      "concepts": ["rbac", "serviceaccount", "admission-controller", "podsecurity", "networkpolicy"],
+      "estimatedMinutes": 35,
+      "objectives": [
+        "Design RBAC roles and bindings for least privilege",
+        "Configure ServiceAccounts for workload identity",
+        "Deploy admission controllers for policy enforcement",
+        "Apply Pod Security Standards profiles",
+        "Combine NetworkPolicy with RBAC for defense in depth"
+      ],
+      "animationGoals": [
+        "RBAC: User → RoleBinding → Role → API verbs/resources",
+        "ServiceAccount: pod → token → API server authentication",
+        "Admission webhook: request → mutate/validate → allow/deny",
+        "Pod Security Standards: pod spec → profile check → admit/reject",
+        "NetworkPolicy: pod selectors creating allow/deny zones"
+      ],
+      "prerequisites": ["configuration", "networking"]
+    },
+    {
+      "id": "operations",
+      "number": 8,
+      "title": "Operations: Scaling, Observability, GitOps",
+      "description": "Autoscaling, monitoring, operators, and deployment tools",
+      "concepts": ["hpa", "vpa", "cluster-autoscaler", "metrics-server", "prometheus", "operator", "crd", "helm", "kustomize"],
+      "estimatedMinutes": 45,
+      "objectives": [
+        "Configure HPA/VPA for automatic scaling",
+        "Set up Cluster Autoscaler for node-level scaling",
+        "Deploy Prometheus for metrics and alerting",
+        "Understand Operator pattern and CRDs",
+        "Compare Helm and Kustomize for GitOps workflows"
+      ],
+      "animationGoals": [
+        "HPA: metrics rising → replica count increasing → load distributing",
+        "VPA: container resource usage → recommendation → pod restart with new limits",
+        "Cluster Autoscaler: pending pods → node group scaling → pods scheduling",
+        "Prometheus: scrape loop → TSDB → alert firing → Alertmanager",
+        "Operator: CR created → controller reconciles → managed resources appear",
+        "Helm/Kustomize: chart/overlay → rendered manifests → applied to cluster"
+      ],
+      "prerequisites": ["workloads", "security"]
+    }
+  ],
+  "totalEstimatedMinutes": 255
+}

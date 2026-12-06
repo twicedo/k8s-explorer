@@ -1,0 +1,40 @@
+{
+  "layouts": [
+    {
+      "id": "force",
+      "name": "Force-Directed",
+      "description": "Organic cluster topology with physics-based positioning",
+      "algorithm": "force-directed",
+      "params": { "linkDistance": 100, "linkStrength": 0.5, "charge": -300, "gravity": 0.1 }
+    },
+    {
+      "id": "hierarchical",
+      "name": "Hierarchical (Top-Down)",
+      "description": "Control plane → workloads flow, ideal for dependency chains",
+      "algorithm": "dagre",
+      "params": { "rankDir": "TB", "align": "UL", "nodeSep": 80, "rankSep": 120, "edgeSep": 20 }
+    },
+    {
+      "id": "radial",
+      "name": "Radial (Center-Out)",
+      "description": "Cluster at center, concepts radiate by depth/category",
+      "algorithm": "radial",
+      "params": { "radius": 300, "startAngle": -1.57079632679, "sortBy": "depth" }
+    },
+    {
+      "id": "category",
+      "name": "Category Grouped",
+      "description": "Nodes grouped by category (core, workload, network, storage, config, security, ops)",
+      "algorithm": "category-grouped",
+      "params": { "groupSpacing": 200, "nodeSpacing": 60 }
+    },
+    {
+      "id": "learning-path",
+      "name": "Learning Path",
+      "description": "Follows the 8-phase learning progression sequentially",
+      "algorithm": "learning-path",
+      "params": { "phaseSpacing": 250, "nodeSpacing": 80 }
+    }
+  ],
+  "defaultLayout": "force"
+}
