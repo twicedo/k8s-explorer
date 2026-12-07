@@ -13,6 +13,7 @@
   --line-strong: #c3c9d4;
   --accent: #3b82f6;
   --edge: rgba(15, 23, 42, 0.18);
+  --edge-in: #d97706;
 
   --cat-core: #3b82f6;
   --cat-workload: #8b5cf6;
@@ -34,6 +35,7 @@
   --line-strong: #3a4154;
   --accent: #60a5fa;
   --edge: rgba(230, 233, 240, 0.16);
+  --edge-in: #fbbf24;
 
   --cat-core: #60a5fa;
   --cat-workload: #a78bfa;

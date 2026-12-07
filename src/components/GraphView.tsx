@@ -90,16 +90,21 @@ function Flow() {
     return list
       .filter((e) => showAllEdges || e.from === activeId || e.to === activeId)
       .map((e) => {
-        const active = activeId !== null && (e.from === activeId || e.to === activeId);
+        const outgoing = e.from === activeId;
+        const active = activeId !== null && (outgoing || e.to === activeId);
         return {
           id: `${e.from}-${e.type}-${e.to}`,
           source: e.from,
           target: e.to,
           type: 'default',
           animated: active,
-          label: active ? humanizeEdgeType(e.type) : undefined,
+          label: active ? `${outgoing ? '→' : '←'} ${humanizeEdgeType(e.type)}` : undefined,
           style: {
-            stroke: active ? 'var(--accent)' : 'var(--edge)',
+            stroke: !active
+              ? 'var(--edge)'
+              : outgoing
+                ? 'var(--accent)'
+                : 'var(--edge-in)',
             strokeWidth: active ? 2 : 1.25,
             opacity: active ? 1 : 0.6,
           },
